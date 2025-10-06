@@ -1,0 +1,650 @@
+<p-dialog
+  [visible]="visible"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="true"
+  [resizable]="true"
+  [style]="{width: '95vw', maxWidth: '1400px', minWidth: '1000px'}"
+  (onHide)="onClose()"
+  [header]="'Órdenes de Trabajo - ' + (phase?.name || '')">
+
+  <div class="p-fluid">
+    <!-- Toolbar -->
+    <p-toolbar class="mb-3">
+      <ng-template pTemplate="left">
+        <h3>Gestión de Órdenes de Trabajo</h3>
+      </ng-template>
+      <ng-template pTemplate="right">
+        <p-button 
+          label="Nueva Orden de Trabajo" 
+          icon="pi pi-plus" 
+          (onClick)="newWorkOrder()"
+          styleClass="p-button-success">
+        </p-button>
+      </ng-template>
+    </p-toolbar>
+
+    <!-- Información de la Fase -->
+    <p-card class="mb-3" *ngIf="phase">
+      <ng-template pTemplate="header">
+        <div class="flex align-items-center gap-2">
+          <i class="pi pi-cog text-primary"></i>
+          <span class="font-bold">Información de la Fase</span>
+        </div>
+      </ng-template>
+      <div class="p-grid flex flex-wrap align-items-center justify-content-evenly">
+        <div class="p-col-12 p-md-3">
+          <strong>Fase:</strong> {{ phase.name }}
+        </div>
+        <div class="p-col-12 p-md-3">
+          <strong>Producto:</strong> {{ phase.productName || 'N/A' }}
+        </div>
+        <div class="p-col-12 p-md-3">
+          <strong>Fecha:</strong> {{ phase.phaseDate | date:'dd/MM/yyyy' || 'N/A' }}
+        </div>
+        <div class="p-col-12 p-md-3">
+          <strong>Por Defecto:</strong> 
+          <p-tag [value]="phase.isDefault ? 'Sí' : 'No'" [severity]="phase.isDefault ? 'success' : 'info'"></p-tag>
+        </div>
+      </div>
+    </p-card>
+
+    <!-- Tabla de Órdenes de Trabajo -->
+    <p-table 
+      [value]="workOrders" 
+      [loading]="loading"
+      [paginator]="true"
+      [rows]="10"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} órdenes"
+      [rowsPerPageOptions]="[5, 10, 25]"
+      styleClass="p-datatable-sm">
+      
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Actividad</th>
+          <th>Empleados</th>
+          <th>Fecha</th>
+          <th>Temporada</th>
+          <th>Estatus</th>
+          <th>Costo Total</th>
+          <th>Acciones</th>
+        </tr>
+      </ng-template>
+      
+      <ng-template pTemplate="body" let-workOrder>
+        <tr>
+          <td>
+            <div class="flex align-items-center gap-2">
+              <i class="pi pi-cog text-primary"></i>
+              {{ workOrder.activityName }}
+            </div>
+          </td>
+          <td>
+            <p-tag [value]="workOrder.employees.length + ' empleado(s)'" severity="info"></p-tag>
+          </td>
+          <td>{{ workOrder.date | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <div *ngIf="workOrder.seasonStart && workOrder.seasonEnd">
+              {{ workOrder.seasonStart | date:'dd/MM/yyyy' }} - {{ workOrder.seasonEnd | date:'dd/MM/yyyy' }}
+            </div>
+            <span *ngIf="!workOrder.seasonStart || !workOrder.seasonEnd" class="text-500">-</span>
+          </td>
+          <td>
+            <div class="flex align-items-center gap-2">
+              <div 
+                class="w-1rem h-1rem border-round" 
+                [style.background-color]="getStatusColor(workOrder.statusId)">
+              </div>
+              <span>{{ getStatusName(workOrder.statusId) }}</span>
+            </div>
+          </td>
+          <td>
+            <p-tag [value]="(workOrder.totalCost ?? 0).toString()" severity="success"></p-tag>
+          </td>
+          <td>
+            <p-button 
+              icon="pi pi-pencil" 
+              styleClass="p-button-rounded p-button-text p-button-sm"
+              pTooltip="Editar"
+              (onClick)="editWorkOrder(workOrder)">
+            </p-button>
+            <p-button 
+              icon="pi pi-trash" 
+              styleClass="p-button-rounded p-button-text p-button-sm p-button-danger"
+              pTooltip="Eliminar"
+              (onClick)="deleteWorkOrder(workOrder)">
+            </p-button>
+          </td>
+        </tr>
+      </ng-template>
+      
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="text-center">
+            <p-progressSpinner *ngIf="loading"></p-progressSpinner>
+            <div *ngIf="!loading" class="text-center p-4">
+              <i class="pi pi-info-circle text-4xl text-500 mb-3"></i>
+              <p class="text-500">No hay órdenes de trabajo registradas para esta fase</p>
+              <p-button 
+                label="Crear Primera Orden" 
+                icon="pi pi-plus" 
+                (onClick)="newWorkOrder()"
+                styleClass="p-button-outlined">
+              </p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button 
+      label="Cerrar" 
+      icon="pi pi-times" 
+      (onClick)="onClose()" 
+      styleClass="p-button-text">
+    </p-button>
+  </ng-template>
+</p-dialog>
+
+<!-- Formulario de Orden de Trabajo -->
+<p-dialog
+  [visible]="showWorkOrderForm"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="true"
+  [resizable]="true"
+  [style]="{width: '95vw', maxWidth: '1400px', minWidth: '1000px'}"
+  (onHide)="onWorkOrderFormCancel()"
+  [header]="editingWorkOrder ? 'Editar Orden de Trabajo' : 'Crear Nueva Orden de Trabajo'">
+
+  <form [formGroup]="workOrderForm" (ngSubmit)="onWorkOrderFormSave(workOrderForm.value)" class="p-fluid">
+    
+    <!-- Información Básica -->
+    <p-card class="mb-3">
+      <ng-template pTemplate="header">
+        <div class="flex align-items-center gap-2">
+          <i class="pi pi-info-circle text-primary"></i>
+          <span class="font-bold">Información Básica</span>
+        </div>
+      </ng-template>
+      
+      <div class="p-grid flex flex-wrap">
+        <div class="p-col-12 p-md-3">
+          <label for="date">Fecha *</label>
+          <input 
+            id="date" 
+            pInputText 
+            type="date"
+            formControlName="date" />
+          <small class="p-error" *ngIf="workOrderForm.get('date')?.invalid && workOrderForm.get('date')?.touched">
+            La fecha es requerida
+          </small>
+        </div>
+
+        <div class="p-col-12 p-md-3">
+          <label for="activityId">Actividad *</label>
+          <p-dropdown 
+            id="activityId" 
+            [options]="activityOptions" 
+            formControlName="activityId" 
+            optionLabel="label" 
+            optionValue="value" 
+            placeholder="Selecciona una actividad">
+          </p-dropdown>
+          <small class="p-error" *ngIf="workOrderForm.get('activityId')?.invalid && workOrderForm.get('activityId')?.touched">
+            La actividad es requerida
+          </small>
+        </div>
+
+        <div class="p-col-12 p-md-3">
+          <label for="statusId">Estatus *</label>
+          <p-dropdown 
+            id="statusId" 
+            [options]="statusOptions" 
+            formControlName="statusId" 
+            optionLabel="label" 
+            optionValue="value" 
+            placeholder="Selecciona un estatus">
+            <ng-template pTemplate="selectedItem" let-selectedOption>
+              <div *ngIf="selectedOption" class="flex align-items-center gap-2">
+                <div 
+                  class="w-1rem h-1rem border-round" 
+                  [style.background-color]="selectedOption.color">
+                </div>
+                <span>{{ selectedOption.label }}</span>
+              </div>
+            </ng-template>
+            <ng-template pTemplate="item" let-status>
+              <div class="flex align-items-center gap-2">
+                <div 
+                  class="w-1rem h-1rem border-round" 
+                  [style.background-color]="status.color">
+                </div>
+                <span>{{ status.label }}</span>
+              </div>
+            </ng-template>
+          </p-dropdown>
+          <small class="p-error" *ngIf="workOrderForm.get('statusId')?.invalid && workOrderForm.get('statusId')?.touched">
+            El estatus es requerido
+          </small>
+        </div>
+
+        <div class="p-col-12 p-md-6">
+          <label for="seasonStart">Temporada Inicio</label>
+          <input 
+            id="seasonStart" 
+            pInputText 
+            type="date"
+            formControlName="seasonStart" />
+        </div>
+
+        <div class="p-col-12 p-md-6">
+          <label for="seasonEnd">Temporada Fin</label>
+          <input 
+            id="seasonEnd" 
+            pInputText 
+            type="date"
+            formControlName="seasonEnd" />
+        </div>
+
+        <div class="p-col-12 p-md-3">
+            <p-checkbox
+              formControlName="isActive"
+              label="Orden Activa"
+              [binary]="true"
+              inputId="isActive">
+            </p-checkbox>
+          </div>
+      </div>
+    </p-card>
+
+    <!-- Empleados -->
+    <p-card class="mb-3">
+      <ng-template pTemplate="header">
+        <div class="flex align-items-center justify-content-between">
+          <div class="flex align-items-center gap-2">
+            <i class="pi pi-users text-primary"></i>
+            <span class="font-bold">Empleados</span>
+          </div>
+          <p-button 
+            label="+ Agregar Empleado" 
+            icon="pi pi-plus" 
+            (onClick)="addEmployee()"
+            styleClass="p-button-outlined p-button-sm">
+          </p-button>
+        </div>
+      </ng-template>
+
+      <div formArrayName="employees">
+        <div *ngFor="let employee of employees.controls; let i = index" [formGroupName]="i" class="mb-3">
+          <p-card>
+            <ng-template pTemplate="header">
+              <div class="flex align-items-center justify-content-between">
+                <span class="font-bold">Empleado {{ i + 1 }}</span>
+                <p-button 
+                  icon="pi pi-times" 
+                  styleClass="p-button-rounded p-button-text p-button-sm p-button-danger"
+                  (onClick)="removeEmployee(i)"
+                  pTooltip="Eliminar empleado">
+                </p-button>
+              </div>
+            </ng-template>
+
+            <!-- Información básica del empleado -->
+            <div class="p-grid flex mb-3">
+              <div class="p-col-12 p-md-2">
+                <label for="employeeId{{i}}">Empleado *</label>
+                <p-dropdown 
+                  [id]="'employeeId' + i" 
+                  [options]="employeeOptions" 
+                  formControlName="employeeId" 
+                  optionLabel="label" 
+                  optionValue="value" 
+                  placeholder="Selecciona un empleado"
+                  [filter]="true"
+                  filterBy="label"
+                  [showClear]="true"
+                  [loading]="employeeOptions.length === 0">
+                </p-dropdown>
+                <small class="p-error" *ngIf="employee.get('employeeId')?.invalid && employee.get('employeeId')?.touched">
+                  El empleado es requerido
+                </small>
+                <small class="p-info" *ngIf="employeeOptions.length === 0">
+                  Cargando empleados...
+                </small>
+              </div>
+
+              <div class="p-col-12 p-md-2">
+                <label for="unitId{{i}}">Unidad *</label>
+                <p-dropdown 
+                  [id]="'unitId' + i" 
+                  [options]="unitOptions" 
+                  formControlName="unitId" 
+                  optionLabel="label" 
+                  optionValue="value" 
+                  placeholder="Selecciona una unidad"
+                  [readonly]="workOrderForm.get('activityId')?.value">
+                </p-dropdown>
+                <small class="p-error" *ngIf="employee.get('unitId')?.invalid && employee.get('unitId')?.touched">
+                  La unidad es requerida
+                </small>
+              </div>
+
+              <div class="p-col-12 p-md-2">
+                <label for="quantity{{i}}">Cantidad *</label>
+                <input 
+                  [id]="'quantity' + i" 
+                  pInputText 
+                  type="number" 
+                  step="0.01"
+                  formControlName="quantity" 
+                  placeholder="0.00" />
+                <small class="p-error" *ngIf="employee.get('quantity')?.invalid && employee.get('quantity')?.touched">
+                  La cantidad debe ser mayor a 0
+                </small>
+              </div>
+
+              <div class="p-col-12 p-md-2">
+                <label for="unitCost{{i}}">Costo Unitario *</label>
+                <input 
+                  [id]="'unitCost' + i" 
+                  pInputText 
+                  type="number" 
+                  step="0.01"
+                  formControlName="unitCost" 
+                  placeholder="0.00"
+                  [readonly]="workOrderForm.get('activityId')?.value" />
+                <small class="p-error" *ngIf="employee.get('unitCost')?.invalid && employee.get('unitCost')?.touched">
+                  El costo unitario no puede ser negativo
+                </small>
+              </div>
+
+              <div class="p-col-12 p-md-2">
+                <label for="regionLotId{{i}}">Lote</label>
+                <p-dropdown 
+                  [id]="'regionLotId' + i" 
+                  [options]="regionLotOptions" 
+                  formControlName="regionLotId" 
+                  optionLabel="label" 
+                  optionValue="value" 
+                  placeholder="Selecciona un lote"
+                  [showClear]="true">
+                </p-dropdown>
+              </div>
+
+              <div class="p-col-12 p-md-2">
+                <label>Subtotal Trabajo</label>
+                <div class="p-inputgroup">
+                  <span class="p-inputgroup-addon">$</span>
+                  <input 
+                    pInputText 
+                    [value]="calculateEmployeeWorkSubtotal(employee) | number:'1.2-2'"
+                    readonly />
+                </div>
+              </div>
+            </div>
+
+            <!-- Materiales del empleado -->
+            <div class="mb-3">
+              <div class="flex align-items-center justify-content-between mb-2">
+                <div class="flex align-items-center gap-2">
+                  <i class="pi pi-box text-primary"></i>
+                  <span class="font-bold">Materiales</span>
+                </div>
+                <p-button 
+                  label="+ Material" 
+                  icon="pi pi-plus" 
+                  (onClick)="addMaterialToEmployee(i)"
+                  styleClass="p-button-outlined p-button-sm">
+                </p-button>
+              </div>
+
+              <div formArrayName="materials">
+                <div *ngFor="let material of getEmployeeMaterials(i).controls; let j = index" [formGroupName]="j" class="mb-2">
+                  <p-card>
+                    <ng-template pTemplate="header">
+                      <div class="flex align-items-center justify-content-between">
+                        <span class="font-bold">Material {{ j + 1 }}</span>
+                        <p-button 
+                          icon="pi pi-times" 
+                          styleClass="p-button-rounded p-button-text p-button-sm p-button-danger"
+                          (onClick)="removeMaterialFromEmployee(i, j)"
+                          pTooltip="Eliminar material">
+                        </p-button>
+                      </div>
+                    </ng-template>
+
+                    <div class="p-grid flex">
+                      <div class="p-col-12 p-md-3">
+                        <label for="productId{{i}}{{j}}">Material *</label>
+                        <p-dropdown 
+                          [id]="'productId' + i + j" 
+                          [options]="productOptions" 
+                          formControlName="productId" 
+                          optionLabel="label" 
+                          optionValue="value" 
+                          placeholder="Selecciona un material"
+                          [filter]="true"
+                          filterBy="label"
+                          [showClear]="true"
+                          (onChange)="onMaterialSelected(i, j, $event)">
+                        </p-dropdown>
+                        <small class="p-error" *ngIf="material.get('productId')?.invalid && material.get('productId')?.touched">
+                          El material es requerido
+                        </small>
+                      </div>
+
+                      <div class="p-col-12 p-md-2">
+                        <label for="unitId{{i}}{{j}}">Unidad *</label>
+                        <p-dropdown 
+                          [id]="'unitId' + i + j" 
+                          [options]="unitOptions" 
+                          formControlName="unitId" 
+                          optionLabel="label" 
+                          optionValue="value" 
+                          placeholder="Selecciona una unidad"
+                          [filter]="true"
+                          filterBy="label"
+                          [readonly]="true">
+                        </p-dropdown>
+                        <small class="p-error" *ngIf="material.get('unitId')?.invalid && material.get('unitId')?.touched">
+                          La unidad es requerida
+                        </small>
+                      </div>
+
+                      <div class="p-col-12 p-md-2">
+                        <label for="quantity{{i}}{{j}}">Cantidad *</label>
+                        <input 
+                          [id]="'quantity' + i + j" 
+                          pInputText 
+                          type="number" 
+                          step="0.01"
+                          formControlName="quantity" 
+                          placeholder="0.00" />
+                        <small class="p-error" *ngIf="material.get('quantity')?.invalid && material.get('quantity')?.touched">
+                          La cantidad debe ser mayor a 0
+                        </small>
+                      </div>
+
+                      <div class="p-col-12 p-md-2">
+                        <label for="unitCost{{i}}{{j}}">Costo Unitario *</label>
+                        <input 
+                          [id]="'unitCost' + i + j" 
+                          pInputText 
+                          type="number" 
+                          step="0.01"
+                          formControlName="unitCost" 
+                          placeholder="0.00"
+                          readonly />
+                        <small class="p-error" *ngIf="material.get('unitCost')?.invalid && material.get('unitCost')?.touched">
+                          El costo unitario no puede ser negativo
+                        </small>
+                      </div>
+
+                      <div class="p-col-12 p-md-2">
+                        <label>Subtotal</label>
+                        <div class="p-inputgroup">
+                          <span class="p-inputgroup-addon">$</span>
+                          <input 
+                            pInputText 
+                            [value]="calculateMaterialSubtotal(material) | number:'1.2-2'"
+                            readonly />
+                        </div>
+                      </div>
+                    </div>
+                  </p-card>
+                </div>
+              </div>
+            </div>
+
+            <!-- Costos Extras del empleado -->
+            <div class="mb-3">
+              <div class="flex align-items-center justify-content-between mb-2">
+                <div class="flex align-items-center gap-2">
+                  <i class="pi pi-dollar text-primary"></i>
+                  <span class="font-bold">Costos Extras</span>
+                </div>
+                <p-button 
+                  label="+ Costo Extra" 
+                  icon="pi pi-plus" 
+                  (onClick)="addExtraCostToEmployee(i)"
+                  styleClass="p-button-outlined p-button-sm">
+                </p-button>
+              </div>
+
+              <div formArrayName="extraCosts">
+                <div *ngFor="let extraCost of getEmployeeExtraCosts(i).controls; let k = index" [formGroupName]="k" class="mb-2">
+                  <p-card>
+                    <ng-template pTemplate="header">
+                      <div class="flex align-items-center justify-content-between">
+                        <span class="font-bold">Costo Extra {{ k + 1 }}</span>
+                        <p-button 
+                          icon="pi pi-times" 
+                          styleClass="p-button-rounded p-button-text p-button-sm p-button-danger"
+                          (onClick)="removeExtraCostFromEmployee(i, k)"
+                          pTooltip="Eliminar costo extra">
+                        </p-button>
+                      </div>
+                    </ng-template>
+
+                    <div class="p-grid flex">
+                      <div class="p-col-12 p-md-3">
+                        <label for="extraCostId{{i}}{{k}}">Costo Extra *</label>
+                        <p-dropdown 
+                          [id]="'extraCostId' + i + k" 
+                          [options]="extraCostOptions" 
+                          formControlName="extraCostId" 
+                          optionLabel="label" 
+                          optionValue="value" 
+                          placeholder="Selecciona un costo extra"
+                          [filter]="true"
+                          filterBy="label"
+                          [showClear]="true"
+                          (onChange)="onExtraCostSelected(i, k, $event)">
+                        </p-dropdown>
+                        <small class="p-error" *ngIf="extraCost.get('extraCostId')?.invalid && extraCost.get('extraCostId')?.touched">
+                          El costo extra es requerido
+                        </small>
+                      </div>
+
+                      <div class="p-col-12 p-md-2">
+                        <label for="unitId{{i}}{{k}}">Unidad *</label>
+                        <p-dropdown 
+                          [id]="'unitId' + i + k" 
+                          [options]="unitOptions" 
+                          formControlName="unitId" 
+                          optionLabel="label" 
+                          optionValue="value" 
+                          placeholder="Selecciona una unidad"
+                          [filter]="true"
+                          filterBy="label"
+                          [readonly]="true">
+                        </p-dropdown>
+                        <small class="p-error" *ngIf="extraCost.get('unitId')?.invalid && extraCost.get('unitId')?.touched">
+                          La unidad es requerida
+                        </small>
+                      </div>
+
+                      <div class="p-col-12 p-md-2">
+                        <label for="quantity{{i}}{{k}}">Cantidad *</label>
+                        <input 
+                          [id]="'quantity' + i + k" 
+                          pInputText 
+                          type="number" 
+                          step="0.01"
+                          formControlName="quantity" 
+                          placeholder="0.00" />
+                        <small class="p-error" *ngIf="extraCost.get('quantity')?.invalid && extraCost.get('quantity')?.touched">
+                          La cantidad debe ser mayor a 0
+                        </small>
+                      </div>
+
+                      <div class="p-col-12 p-md-2">
+                        <label for="unitCost{{i}}{{k}}">Costo Unitario *</label>
+                        <input 
+                          [id]="'unitCost' + i + k" 
+                          pInputText 
+                          type="number" 
+                          step="0.01"
+                          formControlName="unitCost" 
+                          placeholder="0.00"
+                          readonly />
+                        <small class="p-error" *ngIf="extraCost.get('unitCost')?.invalid && extraCost.get('unitCost')?.touched">
+                          El costo unitario no puede ser negativo
+                        </small>
+                      </div>
+
+                      <div class="p-col-12 p-md-1">
+                        <label>Subtotal</label>
+                        <div class="p-inputgroup">
+                          <span class="p-inputgroup-addon">$</span>
+                          <input 
+                            pInputText 
+                            [value]="calculateExtraCostSubtotal(extraCost) | number:'1.2-2'"
+                            readonly />
+                        </div>
+                      </div>
+                    </div>
+                  </p-card>
+                </div>
+              </div>
+            </div>
+
+            <!-- Total del empleado -->
+            <div class="text-center p-3 border-top-1 surface-border">
+              <h4>Total Empleado: {{ calculateEmployeeTotalSubtotal(employee) | currency:'USD':'symbol':'1.2-2' }}</h4>
+            </div>
+          </p-card>
+        </div>
+      </div>
+    </p-card>
+
+
+    <!-- Total -->
+    <p-card class="mb-3">
+      <div class="text-center">
+        <h3>Total: {{ calculateTotal() | currency:'USD':'symbol':'1.2-2' }}</h3>
+      </div>
+    </p-card>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button 
+      label="Cancelar" 
+      icon="pi pi-times" 
+      (onClick)="onWorkOrderFormCancel()" 
+      styleClass="p-button-text">
+    </p-button>
+    <p-button 
+      [label]="editingWorkOrder ? 'Actualizar Orden de Trabajo' : 'Crear Orden de Trabajo'" 
+      icon="pi pi-check" 
+      (onClick)="onWorkOrderFormSave(workOrderForm.value)" 
+      [loading]="loading">
+    </p-button>
+  </ng-template>
+</p-dialog>
+
+<p-toast></p-toast>

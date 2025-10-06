@@ -1,0 +1,400 @@
+<p-dialog 
+  [header]="model ? 'Editar Empleado' : 'Nuevo Empleado'" 
+  [(visible)]="visible" 
+  [modal]="true" 
+  [style]="{width: '100vw', maxWidth: '700px', minWidth: '320px'}" 
+  [closable]="true"
+  [draggable]="true" 
+  [resizable]="false"
+  (onHide)="cancel.emit()">
+  
+  <form class="p-fluid" (ngSubmit)="submit()" [formGroup]="form">
+    <div class="p-grid p-fluid">
+      <!-- Primera fila: Nombre y Apellido -->
+      <div class="p-col-12 p-sm-6">
+        <div class="p-field">
+          <label for="firstName">Nombre *</label>
+          <input 
+            id="firstName"
+            pInputText 
+            type="text" 
+            formControlName="firstName" 
+             
+            placeholder="Ingrese el nombre" />
+          <small class="p-error" *ngIf="form.get('firstName')?.invalid && form.get('firstName')?.touched">
+            El nombre es requerido
+          </small>
+        </div>
+      </div>
+      <div class="p-col-12 p-sm-6">
+        <div class="p-field">
+          <label for="lastName">Apellido *</label>
+          <input 
+            id="lastName"
+            pInputText 
+            type="text" 
+            formControlName="lastName" 
+             
+            placeholder="Ingrese el apellido" />
+          <small class="p-error" *ngIf="form.get('lastName')?.invalid && form.get('lastName')?.touched">
+            El apellido es requerido
+          </small>
+        </div>
+      </div>
+
+      <!-- Segunda fila: Email y Teléfono -->
+      <div class="p-col-12 p-sm-6">
+        <div class="p-field">
+          <label for="email">Email *</label>
+          <input 
+            id="email"
+            pInputText 
+            type="email" 
+            formControlName="email" 
+             
+            placeholder="correo@ejemplo.com" />
+          <small class="p-error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
+            <div *ngIf="form.get('email')?.errors?.['required']">El email es requerido</div>
+            <div *ngIf="form.get('email')?.errors?.['email']">Ingrese un email válido</div>
+          </small>
+        </div>
+      </div>
+      <div class="p-col-12 p-sm-6">
+        <div class="p-field">
+          <label for="phoneNumber">Teléfono</label>
+          <input 
+            id="phoneNumber"
+            pInputText 
+            type="text" 
+            formControlName="phoneNumber" 
+             
+            placeholder="Número de teléfono" />
+        </div>
+      </div>
+
+      <!-- Tercera fila: Número de Empleado y Tipo de Empleado -->
+      <div class="p-col-12 p-sm-6">
+        <div class="p-field">
+          <label for="employeeNumber">Número de Empleado *</label>
+          <input 
+            id="employeeNumber"
+            pInputText 
+            type="text" 
+            formControlName="employeeNumber" 
+             
+            placeholder="Número de empleado" />
+          <small class="p-error" *ngIf="form.get('employeeNumber')?.invalid && form.get('employeeNumber')?.touched">
+            El número de empleado es requerido
+          </small>
+        </div>
+      </div>
+      <div class="p-col-12 p-sm-6">
+        <div class="p-field">
+          <label for="employeeType">Tipo de Empleado</label>
+          <p-dropdown 
+            id="employeeType"
+            formControlName="employeeTypeId"
+            [options]="employeeTypes"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Seleccionar tipo"
+            [filter]="true"
+            filterPlaceholder="Buscar tipo..."
+            [showClear]="true"
+            >
+            <ng-template pTemplate="header">
+              <div class="p-2 border-bottom-1 surface-border">
+                <input 
+                  type="text" 
+                  placeholder="Buscar tipo..." 
+                  class="w-full p-2 border border-gray-300 rounded"
+                  (input)="onEmployeeTypeSearch($event)">
+              </div>
+              <div class="p-2">
+                <button 
+                  type="button" 
+                  class="w-full p-2 text-left hover:bg-gray-100 rounded flex align-items-center gap-2"
+                  (click)="openEmployeeTypeModal()">
+                  <i class="pi pi-plus"></i>
+                  Agregar nuevo tipo
+                </button>
+              </div>
+            </ng-template>
+            <ng-template let-employeeType pTemplate="item">
+              <div class="flex align-items-center justify-content-between p-2">
+                <div>
+                  <div class="font-medium">{{ employeeType.name }}</div>
+                  <div class="text-sm text-500" *ngIf="employeeType.description">{{ employeeType.description }}</div>
+                </div>
+                <div class="flex gap-1">
+                  <button 
+                    type="button" 
+                    class="p-1 hover:bg-gray-200 rounded"
+                    (click)="openEmployeeTypeModal(employeeType); $event.stopPropagation()">
+                    <i class="pi pi-pencil text-blue-500"></i>
+                  </button>
+                  <button 
+                    type="button" 
+                    class="p-1 hover:bg-gray-200 rounded"
+                    (click)="deleteEmployeeType(employeeType); $event.stopPropagation()">
+                    <i class="pi pi-trash text-red-500"></i>
+                  </button>
+                </div>
+              </div>
+            </ng-template>
+          </p-dropdown>
+        </div>
+      </div>
+
+      <!-- Cuarta fila: Puesto y Salario -->
+      <div class="p-col-12 p-sm-6">
+        <div class="p-field">
+          <label for="position">Puesto</label>
+          <p-dropdown 
+            id="position"
+            formControlName="positionId"
+            [options]="positions"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Seleccionar puesto"
+            [filter]="true"
+            filterPlaceholder="Buscar puesto..."
+            [showClear]="true"
+            class="w-full">
+            <ng-template pTemplate="header">
+              <div class="p-2 border-bottom-1 surface-border">
+                <input 
+                  type="text" 
+                  placeholder="Buscar puesto..." 
+                  class="w-full p-2 border border-gray-300 rounded"
+                  (input)="onPositionSearch($event)">
+              </div>
+              <div class="p-2">
+                <button 
+                  type="button" 
+                  class="w-full p-2 text-left hover:bg-gray-100 rounded flex align-items-center gap-2"
+                  (click)="openPositionModal()">
+                  <i class="pi pi-plus"></i>
+                  Agregar nuevo puesto
+                </button>
+              </div>
+            </ng-template>
+            <ng-template let-position pTemplate="item">
+              <div class="flex align-items-center justify-content-between p-2">
+                <div>
+                  <div class="font-medium">{{ position.name }}</div>
+                  <div class="text-sm text-500">Salario sugerido: ${{ position.suggestedSalary }}</div>
+                </div>
+                <div class="flex gap-1">
+                  <button 
+                    type="button" 
+                    class="p-1 hover:bg-gray-200 rounded"
+                    (click)="openPositionModal(position); $event.stopPropagation()">
+                    <i class="pi pi-pencil text-blue-500"></i>
+                  </button>
+                  <button 
+                    type="button" 
+                    class="p-1 hover:bg-gray-200 rounded"
+                    (click)="deletePosition(position); $event.stopPropagation()">
+                    <i class="pi pi-trash text-red-500"></i>
+                  </button>
+                </div>
+              </div>
+            </ng-template>
+          </p-dropdown>
+        </div>
+      </div>
+      <div class="p-col-12 p-sm-6">
+        <div class="p-field">
+          <label for="salary">Salario *</label>
+          <input 
+            id="salary"
+            pInputText 
+            type="number" 
+            formControlName="salary" 
+            class="w-full" 
+            placeholder="0" />
+          <small class="p-error" *ngIf="form.get('salary')?.invalid && form.get('salary')?.touched">
+            El salario debe ser mayor o igual a 0
+          </small>
+        </div>
+      </div>
+
+      <!-- Quinta fila: Periodo de Pago y Fecha de Contratación -->
+      <div class="p-col-12 p-sm-6">
+        <div class="p-field">
+          <label for="paymentPeriod">Periodo de Pago</label>
+          <p-dropdown 
+            id="paymentPeriod"
+            formControlName="paymentPeriod"
+            [options]="paymentPeriodOptions"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Seleccionar periodo"
+            class="w-full">
+          </p-dropdown>
+        </div>
+      </div>
+      <div class="p-col-12 p-sm-6">
+        <div class="p-field">
+          <label for="hireDate">Fecha de Contratación *</label>
+          <input 
+            id="hireDate"
+            pInputText 
+            type="date" 
+            formControlName="hireDate" 
+            class="w-full" />
+          <small class="p-error" *ngIf="form.get('hireDate')?.invalid && form.get('hireDate')?.touched">
+            La fecha de contratación es requerida
+          </small>
+        </div>
+      </div>
+
+      <!-- Sexta fila: RFC (ancho completo) -->
+      <div class="p-col-12">
+        <div class="p-field">
+          <label for="rfc">RFC</label>
+          <input 
+            id="rfc"
+            pInputText 
+            type="text" 
+            formControlName="rfc" 
+            class="w-full" 
+            placeholder="RFC del empleado" />
+        </div>
+      </div>
+
+      <!-- Séptima fila: Dirección (ancho completo) -->
+      <div class="p-col-12">
+        <div class="p-field">
+          <label for="address">Dirección</label>
+          <textarea 
+            id="address"
+            pInputTextarea 
+            formControlName="address" 
+            class="w-full" 
+            rows="3"
+            placeholder="Dirección completa del empleado"></textarea>
+        </div>
+      </div>
+
+      <!-- Checkbox: ¿Es también cliente? -->
+      <div class="p-col-12">
+        <div class="p-field-checkbox">
+          <p-checkbox [binary]="true" formControlName="isAlsoClient" inputId="isAlsoClient"></p-checkbox>
+          <label for="isAlsoClient">¿Es también cliente?</label>
+        </div>
+      </div>
+      
+      <!-- Campos de cliente (se muestran solo si isAlsoClient está activado) -->
+      <div *ngIf="form.get('isAlsoClient')?.value" class="p-col-12">
+        <div class="p-field">
+          <h4 class="text-sm font-semibold mb-3 text-700">Información de Cliente</h4>
+          <div class="p-grid p-formgrid">
+            <div class="p-col-12 p-sm-6">
+              <div class="p-field">
+                <label for="commercialName">Nombre Comercial</label>
+                <input 
+                  id="commercialName"
+                  pInputText 
+                  type="text" 
+                  formControlName="commercialName" 
+                  class="w-full" 
+                  placeholder="Déjalo vacío para usar nombre completo" />
+              </div>
+            </div>
+            <div class="p-col-12 p-sm-6">
+              <div class="p-field">
+                <label for="clientEmail">Email de Cliente</label>
+                <input 
+                  id="clientEmail"
+                  pInputText 
+                  type="email" 
+                  formControlName="clientEmail" 
+                  class="w-full" 
+                  placeholder="Déjalo vacío para usar email principal" />
+              </div>
+            </div>
+            <div class="p-col-12 p-sm-6">
+              <div class="p-field">
+                <label for="clientPhone">Teléfono de Cliente</label>
+                <input 
+                  id="clientPhone"
+                  pInputText 
+                  type="text" 
+                  formControlName="clientPhone" 
+                  class="w-full" 
+                  placeholder="Déjalo vacío para usar teléfono principal" />
+              </div>
+            </div>
+            <div class="p-col-12 p-sm-6">
+              <div class="p-field">
+                <label for="clientRfc">RFC de Cliente</label>
+                <input 
+                  id="clientRfc"
+                  pInputText 
+                  type="text" 
+                  formControlName="clientRfc" 
+                  class="w-full" 
+                  placeholder="Déjalo vacío para usar RFC principal" />
+              </div>
+            </div>
+            <div class="p-col-12">
+              <div class="p-field">
+                <label for="clientAddress">Dirección de Cliente</label>
+                <textarea 
+                  id="clientAddress"
+                  pInputTextarea 
+                  formControlName="clientAddress" 
+                  class="w-full" 
+                  rows="3"
+                  placeholder="Déjalo vacío para usar dirección principal"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancelar" 
+        icon="pi pi-times" 
+        class="p-button-text" 
+        (click)="cancel.emit()"
+        [disabled]="loading">
+      </button>
+      <button 
+        pButton 
+        type="button" 
+        label="Guardar" 
+        icon="pi pi-check" 
+        (click)="submit()"
+        [disabled]="form.invalid || loading"
+        [loading]="loading">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Modal para Position -->
+<app-position-modal
+  [visible]="positionModalVisible"
+  [loading]="positionModalLoading"
+  [position]="editingPosition"
+  (save)="savePosition($event)"
+  (cancel)="closePositionModal()">
+</app-position-modal>
+
+<!-- Modal para EmployeeType -->
+<app-employee-type-modal
+  [visible]="employeeTypeModalVisible"
+  [loading]="employeeTypeModalLoading"
+  [employeeType]="editingEmployeeType"
+  (save)="saveEmployeeType($event)"
+  (cancel)="closeEmployeeTypeModal()">
+</app-employee-type-modal>

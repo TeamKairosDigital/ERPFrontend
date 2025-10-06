@@ -1,0 +1,93 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="grid">
+    <div class="col-12">
+      <label for="name" class="block text-900 font-medium mb-2">Nombre *</label>
+      <input
+        id="name"
+        type="text"
+        pInputText
+        formControlName="name"
+        class="w-full"
+        [class.ng-invalid]="form.get('name')?.invalid && form.get('name')?.touched"
+      />
+      <small
+        class="p-error"
+        *ngIf="form.get('name')?.invalid && form.get('name')?.touched"
+      >
+        El nombre es requerido y debe tener máximo 100 caracteres
+      </small>
+    </div>
+
+    <div class="col-12">
+      <label for="description" class="block text-900 font-medium mb-2">Descripción</label>
+      <textarea
+        id="description"
+        pInputTextarea
+        formControlName="description"
+        rows="3"
+        class="w-full"
+        [class.ng-invalid]="form.get('description')?.invalid && form.get('description')?.touched"
+      ></textarea>
+      <small
+        class="p-error"
+        *ngIf="form.get('description')?.invalid && form.get('description')?.touched"
+      >
+        La descripción debe tener máximo 500 caracteres
+      </small>
+    </div>
+
+    <div class="col-6">
+      <div class="flex align-items-center">
+        <p-checkbox
+          formControlName="showInPurchases"
+          [binary]="true"
+          inputId="showInPurchases"
+        ></p-checkbox>
+        <label for="showInPurchases" class="ml-2">Visible en Compras</label>
+      </div>
+    </div>
+
+    <div class="col-6">
+      <div class="flex align-items-center">
+        <p-checkbox
+          formControlName="showInSales"
+          [binary]="true"
+          inputId="showInSales"
+        ></p-checkbox>
+        <label for="showInSales" class="ml-2">Visible en Ventas</label>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="flex align-items-center">
+        <p-checkbox
+          formControlName="isActive"
+          [binary]="true"
+          inputId="isActive"
+        ></p-checkbox>
+        <label for="isActive" class="ml-2">Activo</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end gap-2 mt-4">
+    <button
+      pButton
+      type="button"
+      label="Cancelar"
+      icon="pi pi-times"
+      class="p-button-text"
+      (click)="onCancel()"
+      [disabled]="loading"
+    ></button>
+    <button
+      pButton
+      type="submit"
+      [label]="classification ? 'Actualizar' : 'Crear'"
+      icon="pi pi-check"
+      class="p-button-success"
+      [loading]="loading"
+      [disabled]="form.invalid"
+    ></button>
+  </div>
+</form>

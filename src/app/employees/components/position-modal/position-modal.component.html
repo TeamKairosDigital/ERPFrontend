@@ -1,0 +1,76 @@
+<p-dialog 
+  [header]="position ? 'Editar Puesto' : 'Nuevo Puesto'" 
+  [(visible)]="visible" 
+  [modal]="true" 
+  [style]="{width: '500px'}" 
+  (onHide)="cancel.emit()">
+  
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="space-y-4">
+      <div>
+        <label class="text-sm font-medium text-gray-700">Nombre *</label>
+        <input 
+          pInputText 
+          type="text" 
+          formControlName="name" 
+          class="w-full mt-1"
+          placeholder="Nombre del puesto" />
+        <small 
+          *ngIf="form.get('name')?.invalid && form.get('name')?.touched" 
+          class="text-red-500">
+          El nombre es requerido
+        </small>
+      </div>
+
+      <div>
+        <label class="text-sm font-medium text-gray-700">Salario Sugerido</label>
+        <input 
+          pInputText 
+          type="number" 
+          formControlName="suggestedSalary" 
+          class="w-full mt-1"
+          placeholder="0" />
+        <small 
+          *ngIf="form.get('suggestedSalary')?.invalid && form.get('suggestedSalary')?.touched" 
+          class="text-red-500">
+          El salario debe ser mayor o igual a 0
+        </small>
+      </div>
+
+      <div>
+        <label class="text-sm font-medium text-gray-700">Descripción</label>
+        <textarea 
+          pInputTextarea 
+          formControlName="description" 
+          class="w-full mt-1"
+          rows="3"
+          placeholder="Descripción del puesto..."></textarea>
+        <small 
+          *ngIf="form.get('description')?.invalid && form.get('description')?.touched" 
+          class="text-red-500">
+          La descripción no puede exceder 500 caracteres
+        </small>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 mt-6">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancelar" 
+        class="p-button-text" 
+        (click)="cancel.emit()">
+      </button>
+      <button 
+        pButton 
+        type="submit" 
+        [label]="position ? 'Actualizar' : 'Crear Puesto'" 
+        [disabled]="loading || form.invalid">
+      </button>
+    </div>
+  </form>
+
+  <div *ngIf="loading" class="absolute inset-0 bg-black/30 flex items-center justify-center">
+    <p-progressSpinner styleClass="w-8 h-8" strokeWidth="4"></p-progressSpinner>
+  </div>
+</p-dialog>

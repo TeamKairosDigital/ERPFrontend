@@ -1,0 +1,141 @@
+<div class="p-fluid">
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <h2>Regiones/Lotes</h2>
+    </ng-template>
+    <ng-template pTemplate="right">
+      <p-button 
+        label="Nueva Región/Lote" 
+        icon="pi pi-plus" 
+        (onClick)="newRegionLot()"
+        styleClass="p-button-success">
+      </p-button>
+    </ng-template>
+  </p-toolbar>
+
+  <!-- Filtros -->
+  <p-card class="mb-3">
+    <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+      <div class="p-grid">
+        <div class="p-col-12 p-md-4">
+          <label for="search">Buscar</label>
+          <input 
+            id="search" 
+            pInputText 
+            formControlName="search" 
+            placeholder="Buscar por nombre, región o ubicación..." />
+        </div>
+        <div class="p-col-12 p-md-3">
+          <label for="isActive">Estado</label>
+          <p-dropdown 
+            id="isActive" 
+            [options]="[
+              {label: 'Todos', value: ''},
+              {label: 'Activos', value: true},
+              {label: 'Inactivos', value: false}
+            ]"
+            formControlName="isActive"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Seleccionar estado">
+          </p-dropdown>
+        </div>
+        <div class="p-col-12 p-md-5 d-flex align-items-end gap-2">
+          <p-button 
+            label="Filtrar" 
+            icon="pi pi-search" 
+            type="submit"
+            styleClass="p-button-outlined">
+          </p-button>
+          <p-button 
+            label="Limpiar" 
+            icon="pi pi-times" 
+            (onClick)="clearFilters()"
+            styleClass="p-button-outlined p-button-secondary">
+          </p-button>
+          <p-button 
+            label="Exportar CSV" 
+            icon="pi pi-download" 
+            (onClick)="exportCsv()"
+            styleClass="p-button-outlined p-button-help">
+          </p-button>
+        </div>
+      </div>
+    </form>
+  </p-card>
+
+  <!-- Tabla -->
+  <p-table 
+    [value]="data" 
+    [loading]="loading"
+    [paginator]="true"
+    [rows]="pageSize"
+    [totalRecords]="data?.length || 0"
+    [lazy]="false"
+    (onPage)="onPage($event)"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+    [rowsPerPageOptions]="[10, 25, 50]"
+    styleClass="p-datatable-sm">
+    
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Nombre</th>
+        <th>Región</th>
+        <th>Área (ha)</th>
+        <th>Ubicación</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="body" let-regionLot>
+      <tr>
+        <td>{{ regionLot.name }}</td>
+        <td>{{ regionLot.region }}</td>
+        <td>{{ regionLot.area | number:'1.2-2' }}</td>
+        <td>{{ regionLot.location }}</td>
+        <td>
+          <p-tag 
+            [value]="regionLot.isActive ? 'Activo' : 'Inactivo'" 
+            [severity]="regionLot.isActive ? 'success' : 'danger'">
+          </p-tag>
+        </td>
+        <td>
+          <p-button 
+            icon="pi pi-pencil" 
+            styleClass="p-button-rounded p-button-text p-button-sm"
+            pTooltip="Editar"
+            (onClick)="editRegionLot(regionLot)">
+          </p-button>
+          <p-button 
+            icon="pi pi-trash" 
+            styleClass="p-button-rounded p-button-text p-button-sm p-button-danger"
+            pTooltip="Eliminar"
+            (onClick)="deleteRegionLot(regionLot)">
+          </p-button>
+        </td>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6" class="text-center">
+          <p-progressSpinner *ngIf="loading"></p-progressSpinner>
+          <span *ngIf="!loading">No se encontraron regiones/lotes</span>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Formulario -->
+<app-region-lot-form
+  [visible]="showForm"
+  [model]="editing"
+  [loading]="loading"
+  (save)="onFormSave($event)"
+  (cancel)="onFormCancel()">
+</app-region-lot-form>
+
+<p-toast></p-toast>

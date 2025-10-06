@@ -1,0 +1,28 @@
+<p-toolbar styleClass="topbar-toolbar">
+  <div class="p-toolbar-group-start p-d-flex p-ai-center p-gap-2">
+    <button pButton type="button" icon="pi pi-bars" (click)="toggleSidebar.emit()" class="p-button-text" pTooltip="Menú" tooltipPosition="bottom"></button>
+    <span class="p-text-secondary mr-2" style="font-size:.75rem;">Bienvenido</span>
+    <span *ngIf="user" class="p-font-bold">{{ user.name }}</span>
+  </div>
+  <div class="p-toolbar-group-end p-d-flex p-ai-center p-gap-2">
+    <button pButton type="button" (click)="toggleTheme()" class="p-button-rounded p-button-text" [pTooltip]="dark ? 'Tema Claro' : 'Tema Oscuro'" tooltipPosition="bottom">
+      <i class="pi" [ngClass]="{'pi-moon': !dark, 'pi-sun': dark}"></i>
+    </button>
+  <p-avatar *ngIf="user" [label]="user.initials || 'U'" styleClass="p-mr-1 cursor-pointer" (click)="userMenuOpen?userOp.hide():userOp.show($event)" pTooltip="Cuenta" tooltipPosition="bottom" shape="circle"></p-avatar>
+  <p-avatar *ngIf="!user" label="U" styleClass="p-mr-1" shape="circle"></p-avatar>
+  <p-overlayPanel #userOp [dismissable]="true" [showCloseIcon]="true" (onHide)="userMenuOpen=false" [style]="{width:'230px'}">
+      <ng-template pTemplate>
+        <div class="p-text-center p-mb-2">
+          <p-avatar [label]="user?.initials || 'U'" shape="circle" size="large" class="p-mb-2"></p-avatar>
+          <div class="p-text-bold">{{ user?.name }}</div>
+          <small class="p-text-secondary">{{ user?.email }}</small>
+        </div>
+        <div class="p-d-flex p-flex-column p-gap-2">
+          <button pButton type="button" label="Perfil" icon="pi pi-user" class="p-button-text" routerLink="/profile" (click)="userOp.hide()"></button>
+          <button pButton type="button" label="Cerrar sesión" icon="pi pi-sign-out" class="p-button-text p-button-danger" (click)="logout(); userOp.hide()"></button>
+        </div>
+      </ng-template>
+    </p-overlayPanel>
+    <button *ngIf="user" pButton type="button" icon="pi pi-chevron-down" class="p-button-text p-button-rounded" (click)="userMenuOpen?userOp.hide():userOp.show($event)"></button>
+  </div>
+</p-toolbar>

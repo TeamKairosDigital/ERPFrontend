@@ -1,0 +1,99 @@
+<p-dialog 
+  [visible]="visible" 
+  [modal]="true" 
+  [closable]="!loading"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '600px'}"
+  (onHide)="onCancel()"
+  [header]="model ? 'Editar Proveedor' : 'Nuevo Proveedor'">
+  
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-fluid">
+    <div class="p-grid">
+      <div class="p-col-12 p-md-6">
+        <label for="name">Nombre *</label>
+        <input id="name" pInputText formControlName="name" placeholder="Nombre del proveedor" />
+        <small class="p-error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
+          El nombre es requerido
+        </small>
+      </div>
+      
+      <div class="p-col-12 p-md-6">
+        <label for="contactName">Contacto</label>
+        <input id="contactName" pInputText formControlName="contactName" placeholder="Nombre del contacto" />
+      </div>
+      
+      <div class="p-col-12 p-md-6">
+        <label for="email">Email</label>
+        <input id="email" pInputText type="email" formControlName="email" placeholder="email@ejemplo.com" />
+      </div>
+      
+      <div class="p-col-12 p-md-6">
+        <label for="phone">Teléfono</label>
+        <input id="phone" pInputText formControlName="phone" placeholder="Teléfono" />
+      </div>
+      
+      <div class="p-col-12 p-md-6">
+        <label for="address">Dirección</label>
+        <input id="address" pInputText formControlName="address" placeholder="Dirección" />
+      </div>
+      
+      <div class="p-col-12 p-md-6">
+        <label for="city">Ciudad</label>
+        <input id="city" pInputText formControlName="city" placeholder="Ciudad" />
+      </div>
+      
+      <div class="p-col-12 p-md-6">
+        <label for="state">Estado</label>
+        <input id="state" pInputText formControlName="state" placeholder="Estado" />
+      </div>
+      
+      <div class="p-col-12 p-md-6">
+        <label for="zipCode">Código Postal</label>
+        <input id="zipCode" pInputText formControlName="zipCode" placeholder="Código postal" />
+      </div>
+      
+      <div class="p-col-12 p-md-6 p-d-flex p-ai-center">
+        <p-checkbox 
+          formControlName="isActive" 
+          [binary]="true" 
+          inputId="isActive">
+        </p-checkbox>
+        <label for="isActive" class="ml-2">Activo</label>
+      </div>
+      
+      <div class="p-col-12">
+        <label for="notes">Notas</label>
+        <textarea 
+          id="notes" 
+          pInputTextarea 
+          formControlName="notes" 
+          [rows]="3"
+          placeholder="Notas adicionales">
+        </textarea>
+      </div>
+    </div>
+  </form>
+  
+  <ng-template pTemplate="footer">
+    <div class="p-d-flex p-jc-end p-gap-2">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancelar" 
+        class="p-button-text" 
+        (click)="onCancel()"
+        [disabled]="loading">
+      </button>
+      <button 
+        pButton 
+        type="button" 
+        [label]="model ? 'Actualizar' : 'Crear'" 
+        (click)="onSubmit()"
+        [loading]="loading"
+        [disabled]="form.invalid">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+

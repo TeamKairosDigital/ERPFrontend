@@ -1,0 +1,33 @@
+<p-sidebar 
+  [(visible)]="visible" 
+  position="left" 
+  [modal]="false"
+  [dismissible]="true"
+  [showCloseIcon]="true"
+  styleClass="sidebar-drawer"
+  [style]="{width: '280px'}">
+  
+  <ng-template pTemplate="header">
+    <div class="flex align-items-center gap-2">
+      <i class="pi pi-building text-primary text-xl"></i>
+      <span class="text-primary font-bold text-lg">ERP Multiempresa</span>
+    </div>
+  </ng-template>
+  
+  <div class="flex flex-column h-full">
+    <!-- Menú de navegación -->
+    <div class="flex-1 overflow-auto">
+      <p-panelMenu 
+        [model]="menuItems" 
+        [style.width]="'100%'" 
+        [multiple]="true"
+        [styleClass]="'sidebar-menu'">
+      </p-panelMenu>
+    </div>
+    
+    <!-- Versión -->
+    <div class="text-center p-3 border-top-1 surface-border">
+      <small class="text-500">v1.0.0</small>
+    </div>
+  </div>
+</p-sidebar>

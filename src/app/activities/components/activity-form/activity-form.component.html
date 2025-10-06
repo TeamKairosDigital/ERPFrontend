@@ -1,0 +1,114 @@
+<p-dialog 
+  [visible]="visible" 
+  [modal]="true" 
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '100vw', maxWidth: '700px', minWidth: '320px'}"
+  [header]="activity ? 'Editar Actividad' : 'Nueva Actividad'"
+  styleClass="w-full max-w-md"
+  (onHide)="cancel.emit()">
+  
+  <form [formGroup]="form" (ngSubmit)="submit()" class="p-fluid">
+    <div class="p-grid p-fluid">
+    <div class="p-col-12 p-sm-6">
+      <label class="text-xs font-medium text-gray-700">Nombre *</label>
+      <input 
+        pInputText 
+        type="text" 
+        formControlName="name" 
+        class="w-full"
+        placeholder="Ingrese el nombre de la actividad">
+      <small 
+        *ngIf="form.get('name')?.invalid && form.get('name')?.touched" 
+        class="text-red-500">
+        El nombre es requerido
+      </small>
+    </div>
+
+    <div class="p-col-12 p-sm-6">
+      <label class="text-xs font-medium text-gray-700">Unidad de Medida</label>
+      <p-dropdown 
+        [options]="units" 
+        formControlName="unitId"
+        optionLabel="name" 
+        optionValue="id"
+        placeholder="Seleccione una unidad"
+        [filter]="true"
+        filterBy="name,abbreviation"
+        [showClear]="true"
+        class="w-full">
+        <ng-template pTemplate="selectedItem" let-selectedOption>
+          <div *ngIf="selectedOption" class="flex items-center gap-2">
+            <span>{{ selectedOption.name }}</span>
+            <span class="text-gray-500 text-xs">({{ selectedOption.abbreviation }})</span>
+          </div>
+        </ng-template>
+        <ng-template pTemplate="item" let-unit>
+          <div class="flex items-center gap-2">
+            <span>{{ unit.name }}</span>
+            <span class="text-gray-500 text-xs">({{ unit.abbreviation }})</span>
+          </div>
+        </ng-template>
+      </p-dropdown>
+    </div>
+    
+    <div class="p-col-12 p-sm-6">
+      <label class="text-xs font-medium text-gray-700">Descripción</label>
+      <textarea 
+        pInputTextarea 
+        formControlName="description" 
+        class="w-full"
+        rows="3"
+        placeholder="Ingrese una descripción (opcional)">
+      </textarea>
+    </div>
+
+
+
+    <div class="p-col-12 p-sm-6">
+      <label class="text-xs font-medium text-gray-700">Costo Unitario *</label>
+      <p-inputNumber 
+        formControlName="unitCost"
+        mode="currency"
+        currency="USD"
+        locale="en-US"
+        class="w-full"
+        placeholder="0.00"
+        [min]="0"
+        [maxFractionDigits]="2">
+      </p-inputNumber>
+      <small 
+        *ngIf="form.get('unitCost')?.invalid && form.get('unitCost')?.touched" 
+        class="text-red-500">
+        El costo unitario es requerido y debe ser mayor a 0
+      </small>
+    </div>
+    
+    <div class="flex items-center gap-2 p-col-12 p-sm-6">
+      <p-checkbox [binary]="true" formControlName="isActive"></p-checkbox>
+      <label class="text-xs font-medium text-gray-700">Activo</label>
+    </div>
+    
+    <div class="flex justify-end gap-2 pt-4 p-col-12 p-sm-6">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancelar" 
+        class="p-button-text" 
+        (click)="cancel.emit()">
+      </button>
+      <button 
+        pButton 
+        type="submit" 
+        [label]="activity ? 'Actualizar' : 'Crear'" 
+        [disabled]="loading || form.invalid">
+      </button>
+    </div>
+  </div>
+    
+    <div *ngIf="loading" class="absolute inset-0 bg-black/30 flex items-center justify-center">
+      <p-progressSpinner styleClass="w-8 h-8" strokeWidth="4"></p-progressSpinner>
+    </div>
+  </form>
+</p-dialog>

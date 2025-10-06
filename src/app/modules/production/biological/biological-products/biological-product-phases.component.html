@@ -1,0 +1,240 @@
+<p-dialog
+  [visible]="visible"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="true"
+  [resizable]="true"
+  [style]="{width: '90vw', maxWidth: '1200px', minWidth: '800px'}"
+  (onHide)="onClose()"
+  [header]="'Fases del Producto: ' + (product?.name || '')">
+
+  <div class="p-fluid">
+    <!-- Toolbar -->
+    <p-toolbar class="mb-3">
+      <ng-template pTemplate="left">
+        <h3>Gestión de Fases</h3>
+      </ng-template>
+      <ng-template pTemplate="right">
+        <p-button 
+          label="Nueva Fase" 
+          icon="pi pi-plus" 
+          (onClick)="newPhase()"
+          styleClass="p-button-success">
+        </p-button>
+      </ng-template>
+    </p-toolbar>
+
+    <!-- Información del Producto -->
+    <p-card class="mb-3" *ngIf="product">
+      <ng-template pTemplate="header">
+        <div class="flex align-items-center gap-2">
+          <i class="pi pi-leaf text-primary"></i>
+          <span class="font-bold">Información del Producto</span>
+        </div>
+      </ng-template>
+      <div class="p-grid flex flex-wrap align-items-center justify-content-evenly">
+        <div class="p-col-12 p-md-3">
+          <strong>Nombre:</strong> {{ product.name }}
+        </div>
+        <div class="p-col-12 p-md-3">
+          <strong>SKU:</strong> {{ product.sku || 'N/A' }}
+        </div>
+        <div class="p-col-12 p-md-3">
+          <strong>Stock:</strong> {{ product.stockQuantity }}
+        </div>
+        <div class="p-col-12 p-md-3">
+          <strong>Precio:</strong> {{ product.price | currency:'USD':'symbol':'1.2-2' }}
+        </div>
+      </div>
+    </p-card>
+
+    <!-- Tabla de Fases -->
+    <p-table 
+      [value]="phases" 
+      [loading]="loading"
+      [paginator]="true"
+      [rows]="10"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} fases"
+      [rowsPerPageOptions]="[5, 10, 25]"
+      styleClass="p-datatable-sm">
+      
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>Fecha</th>
+          <th>Por Defecto</th>
+          <th>Estado</th>
+          <th>Costo Total</th>
+          <th>Acciones</th>
+        </tr>
+      </ng-template>
+      
+      <ng-template pTemplate="body" let-phase>
+        <tr>
+          <td>
+            <div class="flex align-items-center gap-2">
+              <i class="pi pi-circle-fill" [style.color]="phase.isDefault ? '#10b981' : '#6b7280'"></i>
+              {{ phase.name }}
+            </div>
+          </td>
+          <td>{{ phase.description || '-' }}</td>
+          <td>{{ phase.phaseDate | date:'dd/MM/yyyy' || '-' }}</td>
+          <td>
+            <p-tag 
+              [value]="phase.isDefault ? 'Sí' : 'No'" 
+              [severity]="phase.isDefault ? 'success' : 'info'">
+            </p-tag>
+          </td>
+          <td>
+            <p-tag 
+              [value]="phase.isActive ? 'Activo' : 'Inactivo'" 
+              [severity]="phase.isActive ? 'success' : 'danger'">
+            </p-tag>
+          </td>
+          <td>{{ phase.totalCost | currency:'USD':'symbol':'1.2-2' }}</td>
+          <td>
+            <p-button 
+              icon="pi pi-eye" 
+              styleClass="p-button-rounded p-button-text p-button-sm"
+              pTooltip="Ver Órdenes de Trabajo"
+              (onClick)="viewWorkOrders(phase)">
+            </p-button>
+            <p-button 
+              icon="pi pi-pencil" 
+              styleClass="p-button-rounded p-button-text p-button-sm"
+              pTooltip="Editar"
+              (onClick)="editPhase(phase)">
+            </p-button>
+            <p-button 
+              icon="pi pi-trash" 
+              styleClass="p-button-rounded p-button-text p-button-sm p-button-danger"
+              pTooltip="Eliminar"
+              (onClick)="deletePhase(phase)"
+              [disabled]="phase.isDefault">
+            </p-button>
+          </td>
+        </tr>
+      </ng-template>
+      
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7" class="text-center">
+            <p-progressSpinner *ngIf="loading"></p-progressSpinner>
+            <div *ngIf="!loading" class="text-center p-4">
+              <i class="pi pi-info-circle text-4xl text-500 mb-3"></i>
+              <p class="text-500">No hay fases registradas para este producto</p>
+              <p-button 
+                label="Crear Primera Fase" 
+                icon="pi pi-plus" 
+                (onClick)="newPhase()"
+                styleClass="p-button-outlined">
+              </p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button 
+      label="Cerrar" 
+      icon="pi pi-times" 
+      (onClick)="onClose()" 
+      styleClass="p-button-text">
+    </p-button>
+  </ng-template>
+</p-dialog>
+
+<!-- Formulario de Fase -->
+<p-dialog
+  [visible]="showPhaseForm"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="true"
+  [resizable]="false"
+  [style]="{width: '600px'}"
+  (onHide)="onPhaseFormCancel()"
+  [header]="editingPhase ? 'Editar Fase' : 'Nueva Fase'">
+
+  <form [formGroup]="phaseForm" (ngSubmit)="onPhaseFormSave(phaseForm.value)" class="p-fluid">
+    <div class="p-grid">
+      <div class="p-col-12 p-md-6">
+        <label for="name">Nombre de la Fase *</label>
+        <input 
+          id="name" 
+          pInputText 
+          formControlName="name" 
+          placeholder="Ej: Siembra, Crecimiento, Cosecha" />
+        <small class="p-error" *ngIf="phaseForm.get('name')?.invalid && phaseForm.get('name')?.touched">
+          El nombre es requerido
+        </small>
+      </div>
+
+      <div class="p-col-12 p-md-6">
+        <label for="phaseDate">Fecha de la Fase</label>
+        <input 
+          id="phaseDate" 
+          pInputText 
+          type="date"
+          formControlName="phaseDate" />
+      </div>
+
+      <div class="p-col-12">
+        <label for="description">Descripción</label>
+        <textarea 
+          id="description" 
+          pInputTextarea 
+          formControlName="description" 
+          rows="3"
+          placeholder="Descripción de la fase...">
+        </textarea>
+      </div>
+
+      <div class="p-col-12 p-md-6">
+        <p-checkbox
+          formControlName="isDefault"
+          label="Fase por Defecto"
+          [binary]="true"
+          inputId="isDefault">
+        </p-checkbox>
+        <small class="text-500">Solo puede haber una fase por defecto</small>
+      </div>
+
+      <div class="p-col-12 p-md-6">
+        <p-checkbox
+          formControlName="isActive"
+          label="Fase Activa"
+          [binary]="true"
+          inputId="isActive">
+        </p-checkbox>
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button 
+      label="Cancelar" 
+      icon="pi pi-times" 
+      (onClick)="onPhaseFormCancel()" 
+      styleClass="p-button-text">
+    </p-button>
+    <p-button 
+      label="Guardar" 
+      icon="pi pi-check" 
+      (onClick)="onPhaseFormSave(phaseForm.value)" 
+      [loading]="loading">
+    </p-button>
+  </ng-template>
+</p-dialog>
+
+<!-- Gestión de Órdenes de Trabajo -->
+<app-work-orders
+  [visible]="showWorkOrders"
+  [phase]="selectedPhase"
+  (close)="onWorkOrdersClose()">
+</app-work-orders>
+
+<p-toast></p-toast>

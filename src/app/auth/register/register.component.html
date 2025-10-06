@@ -1,0 +1,64 @@
+<div class="flex align-items-center justify-content-center min-h-screen">
+    <p-card
+      class="flex flex-column align-items-center justify-content-center p-p-4 w-11 sm:w-8 md:w-6 lg:w-15"
+      [style]="{ width: '450px' }"
+    >
+        <ng-template pTemplate="header">
+            <div class="p-text-center justify-content-center text-center">
+                <h2 class="p-m-0">Crear una cuenta</h2>
+                <small class="p-text-secondary">Únete a nuestra plataforma</small>
+            </div>
+        </ng-template>
+
+        <form [formGroup]="registerForm.form" (ngSubmit)="onSubmit()" class="p-fluid w-full">
+            <div class="p-field mb-2">
+                <label for="username">Nombre de usuario</label>
+                <input id="username" type="text" pInputText formControlName="username" class="w-full" />
+                <small class="p-error" *ngIf="registerForm.form.get('username')?.invalid && registerForm.form.get('username')?.touched">
+                    El nombre de usuario es requerido
+                </small>
+            </div>
+
+            <div class="p-field mb-2">
+                <label for="organizationName">Nombre de la Organización</label>
+                <input id="organizationName" type="text" pInputText formControlName="organizationName" class="w-full" />
+                <small class="p-error" *ngIf="registerForm.form.get('organizationName')?.invalid && registerForm.form.get('organizationName')?.touched">
+                    El nombre de la organización es requerido
+                </small>
+            </div>
+
+            <div class="p-field mb-2">
+                <label for="email">Correo electrónico</label>
+                <input id="email" type="email" pInputText formControlName="email" class="w-full" />
+                <small class="p-error" *ngIf="registerForm.form.get('email')?.invalid && registerForm.form.get('email')?.touched">
+                    <div *ngIf="registerForm.form.get('email')?.errors?.['required']">El correo es requerido</div>
+                    <div *ngIf="registerForm.form.get('email')?.errors?.['email']">Por favor, introduce un correo válido</div>
+                </small>
+            </div>
+
+            <div class="p-field mb-2">
+                <label for="password">Contraseña</label>
+                <p-password id="password" formControlName="password" [feedback]="false" [toggleMask]="true" styleClass="w-full"></p-password>
+                <small class="p-error" *ngIf="registerForm.form.get('password')?.invalid && registerForm.form.get('password')?.touched">
+                    La contraseña es requerida
+                </small>
+            </div>
+
+            <div class="p-field mb-2">
+                <label for="confirmPassword">Confirmar Contraseña</label>
+                <p-password id="confirmPassword" formControlName="confirmPassword" [feedback]="false" [toggleMask]="true" styleClass="w-full"></p-password>
+                <small class="p-error" *ngIf="registerForm.form.errors?.['passwordMismatch'] && (registerForm.form.get('confirmPassword')?.dirty || registerForm.form.get('confirmPassword')?.touched)">
+                    Las contraseñas no coinciden
+                </small>
+            </div>
+
+            <button pButton type="submit" label="Registrarse" class="p-button w-full my-2" [disabled]="registerForm.form.invalid"></button>
+        </form>
+
+        <ng-template pTemplate="footer">
+            <div class="p-text-center p-text-xs w-full">
+                <a routerLink="/auth" class="p-text-primary p-text-decoration-none">¿Ya tienes una cuenta? Inicia sesión</a>
+            </div>
+        </ng-template>
+    </p-card>
+</div>

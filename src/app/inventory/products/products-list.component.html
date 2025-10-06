@@ -1,0 +1,102 @@
+<p-toolbar styleClass="mb-3">
+  <div class="p-toolbar-group-start">
+    <h2 class="m-0">Productos</h2>
+  </div>
+  <div class="p-toolbar-group-end">
+    <button pButton type="button" label="Nuevo" icon="pi pi-plus" (click)="newProduct()" class="mr-2"></button>
+    <button pButton type="button" label="Exportar CSV" icon="pi pi-download" (click)="exportCsv()" class="p-button-outlined"></button>
+  </div>
+</p-toolbar>
+
+<form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+  <div class="flex flex-wrap align-items-center justify-content-evenly my-4">
+    <div class="p-col-12 p-md-4">
+      <label for="fSearch" class="mr-2">Buscar</label>
+      <input id="fSearch" pInputText type="text" formControlName="search"
+            placeholder="Nombre, SKU, descripción"/>
+    </div>
+
+    <div class="p-col-12 p-md-3">
+      <label for="fType" class="mr-2">Tipo</label>
+      <p-dropdown id="fType"
+                  [options]="typeOptions"
+                  formControlName="type"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Todos los tipos"
+                ></p-dropdown>
+    </div>
+
+    <div class="p-col-12 p-md-3">
+      <label for="fActive" class="mr-2">Estado</label>
+      <p-dropdown id="fActive"
+                  [options]="[{label:'Todos', value:''},{label:'Activo', value:true},{label:'Inactivo', value:false}]"
+                  formControlName="isActive"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Todos"
+                ></p-dropdown>
+    </div>
+
+    <div class="p-col-12 p-md-2 p-d-flex p-ai-center p-jc-end gap-2">
+      <button pButton type="submit" label="Filtrar" class="w-1/2 mr-2"></button>
+      <button pButton type="button" (click)="clearFilters()" label="Limpiar" class="p-button-outlined w-1/2"></button>
+    </div>
+  </div>
+</form>
+
+<p-table
+  *ngIf="data"
+  [value]="data.items"
+  [loading]="loading"
+  [paginator]="true"
+  [rows]="pageSize"
+  [totalRecords]="data.totalItems"
+  (onPage)="onPage($event)"
+  [rowsPerPageOptions]="[5,10,20]"
+  responsiveLayout="scroll">
+  <ng-template pTemplate="header">
+    <tr>
+      <th>#</th>
+      <th>Nombre</th>
+      <th>SKU</th>
+      <th>Tipo</th>
+      <th>Precio</th>
+      <th>Stock</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-row let-i="rowIndex">
+    <tr>
+      <td>{{ row.id }}</td>
+      <td>{{ row.name }}</td>
+      <td>{{ row.sku || '-' }}</td>
+      <td>{{ row.type }}</td>
+      <td>{{ row.price | currency:'USD':'symbol':'1.2-2' }}</td>
+      <td>{{ row.stockQuantity }}</td>
+      <td>
+        <p-tag [severity]="row.isActive ? 'success' : 'danger'" [value]="row.isActive ? 'Activo' : 'Inactivo'"></p-tag>
+      </td>
+      <td class="p-d-flex p-ai-center gap-1">
+        <button pButton type="button" icon="pi pi-pencil" class="p-button-text p-button-sm" (click)="editProduct(row)"></button>
+        <button pButton type="button" icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" (click)="deleteProduct(row)"></button>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage">
+    <tr><td colspan="8">Sin resultados</td></tr>
+  </ng-template>
+</p-table>
+
+<p-progressSpinner *ngIf="loading && !data" styleClass="p-mt-4"></p-progressSpinner>
+
+<app-product-form
+  [visible]="showForm"
+  [model]="editing"
+  [loading]="loading && showForm"
+  (save)="onFormSave($event)"
+  (cancel)="onFormCancel()"
+></app-product-form>
+
+<p-toast></p-toast>

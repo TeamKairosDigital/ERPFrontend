@@ -1,0 +1,88 @@
+<p-dialog 
+  [visible]="visible" 
+  [modal]="true" 
+  [closable]="!loading"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '600px'}"
+  (onHide)="onCancel()"
+  [header]="model ? 'Editar Almacén' : 'Nuevo Almacén'">
+  
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-fluid">
+    <div class="p-grid">
+      <div class="p-col-12 p-md-6">
+        <label for="name">Nombre *</label>
+        <input id="name" pInputText formControlName="name" placeholder="Nombre del almacén" />
+        <small class="p-error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
+          El nombre es requerido
+        </small>
+      </div>
+      
+      <div class="p-col-12 p-md-6">
+        <label for="type">Tipo</label>
+        <p-dropdown 
+          id="type" 
+          [options]="typeOptions" 
+          formControlName="type" 
+          optionLabel="label" 
+          optionValue="value"
+          placeholder="Selecciona un tipo">
+        </p-dropdown>
+      </div>
+      
+      <div class="p-col-12 p-md-6">
+        <label for="location">Ubicación</label>
+        <input id="location" pInputText formControlName="location" placeholder="Ubicación del almacén" />
+      </div>
+      
+      <div class="p-col-12 p-md-6">
+        <label for="responsiblePerson">Responsable</label>
+        <input id="responsiblePerson" pInputText formControlName="responsiblePerson" placeholder="Persona responsable" />
+      </div>
+      
+      <div class="p-col-12 p-md-6 p-d-flex p-ai-center">
+        <p-checkbox 
+          formControlName="isActive" 
+          [binary]="true" 
+          inputId="isActive">
+        </p-checkbox>
+        <label for="isActive" class="ml-2">Activo</label>
+      </div>
+      
+      <div class="p-col-12">
+        <label for="description">Descripción</label>
+        <textarea 
+          id="description" 
+          pInputTextarea 
+          formControlName="description" 
+          [rows]="3"
+          placeholder="Descripción del almacén">
+        </textarea>
+      </div>
+    </div>
+  </form>
+  
+  <ng-template pTemplate="footer">
+    <div class="p-d-flex p-jc-end p-gap-2">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancelar" 
+        class="p-button-text" 
+        (click)="onCancel()"
+        [disabled]="loading">
+      </button>
+      <button 
+        pButton 
+        type="button" 
+        [label]="model ? 'Actualizar' : 'Crear'" 
+        (click)="onSubmit()"
+        [loading]="loading"
+        [disabled]="form.invalid">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+
+

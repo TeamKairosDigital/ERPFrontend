@@ -1,0 +1,111 @@
+<div class="p-6">
+  <p-toast></p-toast>
+
+  <p-toolbar styleClass="mb-3">
+    <div class="p-toolbar-group-start">
+      <h2 class="m-0">Actividades</h2>
+    </div>
+    <div class="p-toolbar-group-end">
+      <button pButton type="button" label="Nuevo" icon="pi pi-plus" (click)="showActivityForm()" class="mr-2"></button>
+    </div>
+  </p-toolbar>
+
+  <!-- Search Bar -->
+  <div class="mb-4">
+    <div class="p-input-icon-left w-full max-w-md">
+      <i class="pi pi-search"></i>
+      <input 
+        pInputText 
+        type="text" 
+        placeholder="Buscar actividades..." 
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+        class="w-full">
+    </div>
+  </div>
+
+  <!-- Activities Table -->
+  <p-table 
+    [value]="activities" 
+    [loading]="loading"
+    [paginator]="true" 
+    [rows]="10"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} actividades"
+    [rowsPerPageOptions]="[10, 25, 50]"
+    styleClass="p-datatable-striped">
+    
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Unidad</th>
+        <th>Costo Unitario</th>
+        <th>Fecha de Creación</th>
+        <th>Acciones</th>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="body" let-activity>
+      <tr>
+        <td>{{ activity.name }}</td>
+        <td>{{ activity.description || '-' }}</td>
+        <td>
+          <span *ngIf="activity.unit; else noUnit">
+            {{ activity.unit.name }} ({{ activity.unit.abbreviation }})
+          </span>
+          <ng-template #noUnit>
+            <span class="text-gray-400">-</span>
+          </ng-template>
+        </td>
+        <td>
+          <span *ngIf="activity.unitCost > 0; else noCost">
+            ${{ activity.unitCost | number:'1.2-2' }}
+          </span>
+          <ng-template #noCost>
+            <span class="text-gray-400">-</span>
+          </ng-template>
+        </td>
+        <td>{{ formatDate(activity.createdAt) }}</td>
+        <td>
+          <div class="flex gap-2">
+            <button 
+              pButton 
+              type="button" 
+              icon="pi pi-pencil" 
+              class="p-button-rounded p-button-text p-button-sm"
+              (click)="editActivity(activity)"
+              pTooltip="Editar">
+            </button>
+            <button 
+              pButton 
+              type="button" 
+              icon="pi pi-trash" 
+              class="p-button-rounded p-button-text p-button-sm p-button-danger"
+              (click)="onDelete(activity)"
+              pTooltip="Eliminar">
+            </button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6" class="text-center py-8 text-gray-500">
+          No se encontraron actividades
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Activity Form Modal -->
+<app-activity-form
+  [visible]="showForm"
+  [loading]="formLoading"
+  [activity]="selectedActivity"
+  [units]="units"
+  (save)="onSave($event)"
+  (cancel)="onCancel()">
+</app-activity-form>

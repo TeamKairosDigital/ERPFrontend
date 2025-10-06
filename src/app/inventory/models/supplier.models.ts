@@ -1,0 +1,17 @@
+export interface Supplier {
+  id: number;
+  name: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  address: string;
+  isActive: boolean;
+}
+export interface SupplierCreate {
+  name: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  address: string;
+  isActive: boolean;
+}

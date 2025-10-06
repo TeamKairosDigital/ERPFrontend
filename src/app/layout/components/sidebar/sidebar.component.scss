@@ -1,0 +1,133 @@
+// Estilos personalizados para el sidebar
+:deep(.sidebar-drawer) {
+  .p-sidebar {
+    background: var(--surface-card);
+    border-right: 1px solid var(--surface-border);
+  }
+
+  .p-sidebar-header {
+    background: var(--surface-0);
+    border-bottom: 1px solid var(--surface-border);
+    padding: 1rem;
+  }
+
+  .p-sidebar-content {
+    padding: 0;
+    background: var(--surface-card);
+  }
+}
+
+// Estilos para el menú dentro del drawer
+:deep(.sidebar-menu) {
+  .p-panelmenu-panel {
+    margin-bottom: 0.25rem;
+
+    .p-panelmenu-header {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0.75rem 1rem;
+      margin: 0 0.5rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: var(--surface-hover);
+      }
+
+      &.p-highlight {
+        background: var(--primary-color);
+        color: var(--primary-color-text);
+
+        .p-panelmenu-header-icon {
+          color: var(--primary-color-text);
+        }
+      }
+
+      .p-panelmenu-header-content {
+        .p-panelmenu-header-icon {
+          margin-right: 0.75rem;
+          font-size: 1.1rem;
+        }
+
+        .p-panelmenu-header-text {
+          font-weight: 500;
+          font-size: 0.9rem;
+        }
+      }
+    }
+
+    .p-panelmenu-content {
+      background: transparent;
+      border: none;
+      padding: 0;
+
+      .p-panelmenu-panel {
+        margin-bottom: 0;
+
+        .p-panelmenu-header {
+          padding: 0.5rem 1rem 0.5rem 2.5rem;
+          margin: 0 0.5rem;
+          font-size: 0.85rem;
+          font-weight: 400;
+
+          &:hover {
+            background: var(--surface-hover);
+          }
+
+          &.p-highlight {
+            background: var(--primary-100);
+            color: var(--primary-700);
+          }
+        }
+
+        .p-panelmenu-content {
+          .p-menuitem {
+            .p-menuitem-link {
+              padding: 0.5rem 1rem 0.5rem 3.5rem;
+              margin: 0 0.5rem;
+              border-radius: 6px;
+              transition: all 0.2s ease;
+
+              &:hover {
+                background: var(--surface-hover);
+              }
+
+              &.p-menuitem-link-active {
+                background: var(--primary-100);
+                color: var(--primary-700);
+
+                .p-menuitem-icon {
+                  color: var(--primary-600);
+                }
+              }
+
+              &.active-menu-item {
+                background: var(--primary-color) !important;
+                color: var(--primary-color-text) !important;
+                border-radius: 6px;
+
+                .p-menuitem-icon {
+                  color: var(--primary-color-text) !important;
+                }
+
+                &:hover {
+                  background: var(--primary-600) !important;
+                }
+              }
+
+              .p-menuitem-icon {
+                margin-right: 0.5rem;
+                font-size: 0.9rem;
+              }
+
+              .p-menuitem-text {
+                font-size: 0.85rem;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

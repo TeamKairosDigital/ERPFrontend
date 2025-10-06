@@ -1,1 +1,78 @@
-/* You can add global styles to this file, and also import other style files */
+/* PrimeNG core & PrimeFlex */
+// @import "primeng/resources/primeng.min.css"; // Comentado para evitar conflictos con temas
+@import "primeflex/primeflex.css";
+@import "primeicons/primeicons.css";
+
+// Estilos específicos para el formulario de productos
+.p-fluid .p-grid {
+    margin: 0;
+  }
+  
+  .p-fluid .p-col-12 {
+    padding: 0.5rem;
+  }
+  
+  .p-fluid .p-col-6 {
+    padding: 0.5rem;
+  }
+  
+  .p-fluid .p-col-md-6 {
+    padding: 0.5rem;
+  }
+  
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* evita scroll si no lo necesitas */
+  }
+  
+
+/* Theming overrides */
+@import "assets/styles/theme";
+@import "assets/styles/overrides";
+
+/* Minimal utility kept */
+// .badge-primary { background: var(--p-primary-color); color: var(--p-primary-contrast-color); font-size:.65rem; padding:0 .4rem; border-radius:999px; }
+
+// /* Optional content padding for routed pages */
+// .layout-content { padding:1.5rem; }
+
+// /* Basic button styles for testing */
+// .btn-primary {
+//   background-color: #007ad9;
+//   color: white;
+//   border: none;
+//   padding: 0.5rem 1rem;
+//   border-radius: 4px;
+//   cursor: pointer;
+// }
+
+// .btn-primary:hover {
+//   background-color: #0056b3;
+// }
+
+// .input {
+//   padding: 0.5rem;
+//   border: 1px solid #ccc;
+//   border-radius: 4px;
+//   width: 100%;
+// }
+
+// .table {
+//   width: 100%;
+//   border-collapse: collapse;
+//   margin-top: 1rem;
+// }
+
+// .table th,
+// .table td {
+//   padding: 0.75rem;
+//   text-align: left;
+//   border-bottom: 1px solid #ddd;
+// }
+
+// .table th {
+//   background-color: #f8f9fa;
+//   font-weight: 600;
+// }
